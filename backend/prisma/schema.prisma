@@ -1,5 +1,4 @@
 // This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 // Get a free hosted Postgres database in seconds: `npx create-db`
 
@@ -10,4 +9,239 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+
+enum OrganizationRole {
+  ADMIN
+  TEAM_LEAD
+  EMPLOYEE
+}
+
+model User {
+  id           String       @id @default(uuid()) @db.Uuid
+  name         String
+  email        String       @unique
+  passwordHash String
+  memberships  Membership[]
+  comments     Comment[]
+  activities   Activity[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Organization {
+  id          String       @id @default(uuid()) @db.Uuid
+  name        String
+  memberships Membership[]
+  departments Department[]
+  projects Project[]
+  invitations Invitation[]
+  activities Activity[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Membership {
+  id             String           @id @default(uuid()) @db.Uuid
+  userId         String           @db.Uuid
+  organizationId String           @db.Uuid
+  role           OrganizationRole @default(EMPLOYEE)
+  departmentId   String?          @db.Uuid
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  department   Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, organizationId])
+  @@index([organizationId])
+  @@index([departmentId]) 
+
+  projectMemberships ProjectMember[]
+createdProjects    Project[] @relation("ProjectCreator")
+createdTasks      Task[]     @relation("TaskCreator")
+  comments          Comment[]
+  sentInvitations   Invitation[] @relation("InvitationSender")
+  activities        Activity[]
+}
+
+model Department {
+  id             String       @id @default(uuid()) @db.Uuid
+  name           String
+  organizationId String       @db.Uuid
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  memberships  Membership[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+}
+
+enum ProjectStatus {
+  ACTIVE
+  COMPLETED
+  ARCHIVED
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  DONE
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model Project {
+  id                    String        @id @default(uuid()) @db.Uuid
+  name                  String
+  description             String?
+  status                 ProjectStatus @default(ACTIVE)
+  startDate              DateTime?
+  dueDate               DateTime?
+  organizationId          String        @db.Uuid
+  createdByMembershipId  String        @db.Uuid
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy    Membership  @relation("ProjectCreator", fields: [createdByMembershipId], references: [id], onDelete: Restrict)
+  members      ProjectMember[]
+  tasks        Task[]
+  activities   Activity[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([organizationId])
+  @@index([createdByMembershipId])
+}
+
+model ProjectMember {
+  id           String   @id @default(uuid()) @db.Uuid
+  projectId     String   @db.Uuid
+  membershipId  String   @db.Uuid
+  joinedAt     DateTime @default(now())
+
+  project     Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  membership  Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  assignments TaskAssignment[]
+
+  @@unique([projectId, membershipId])
+  @@index([membershipId])
+}
+
+model Task {
+  id                    String       @id @default(uuid()) @db.Uuid
+  title                 String
+  description             String?
+  status                 TaskStatus @default(TODO)
+  priority               TaskPriority @default(MEDIUM)
+  dueDate               DateTime?
+  isBlocked             Boolean      @default(false)
+  blockReason           String?
+  projectId             String       @db.Uuid
+  createdByMembershipId String       @db.Uuid
+
+  project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdBy Membership @relation("TaskCreator", fields: [createdByMembershipId], references: [id], onDelete: Restrict)
+  assignments TaskAssignment[]
+  comments    Comment[]
+  activities  Activity[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([projectId])
+  @@index([createdByMembershipId])
+  @@index([status])
+  @@index([priority])
+}
+
+model TaskAssignment {
+  id              String   @id @default(uuid()) @db.Uuid
+  taskId          String   @db.Uuid
+  projectMemberId String   @db.Uuid
+  assignedAt       DateTime @default(now())
+
+  task          Task          @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  projectMember ProjectMember @relation(fields: [projectMemberId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, projectMemberId])
+  @@index([projectMemberId])
+}
+
+model Comment {
+  id           String     @id @default(uuid()) @db.Uuid
+  body         String
+  taskId       String     @db.Uuid
+  authorUserId String     @db.Uuid
+  authorMembershipId String @db.Uuid
+  task         Task       @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author       User       @relation(fields: [authorUserId], references: [id], onDelete: Cascade)
+  authorMembership Membership @relation(fields: [authorMembershipId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([taskId, createdAt])
+  @@index([authorMembershipId])
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+  EXPIRED
+}
+
+model Invitation {
+  id             String           @id @default(uuid()) @db.Uuid
+  email          String
+  role           OrganizationRole @default(EMPLOYEE)
+  status         InvitationStatus @default(PENDING)
+  tokenHash      String           @unique
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  organizationId String           @db.Uuid
+  invitedByMembershipId String    @db.Uuid
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invitedBy      Membership      @relation("InvitationSender", fields: [invitedByMembershipId], references: [id], onDelete: Restrict)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([organizationId, email])
+  @@index([status, expiresAt])
+  @@index([invitedByMembershipId])
+}
+
+model Activity {
+  id             String       @id @default(uuid()) @db.Uuid
+  action         String
+  details        Json?
+  organizationId String       @db.Uuid
+  actorUserId    String?      @db.Uuid
+  actorMembershipId String?   @db.Uuid
+  projectId      String?      @db.Uuid
+  taskId         String?      @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actor          User?        @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  actorMembership Membership? @relation(fields: [actorMembershipId], references: [id], onDelete: SetNull)
+  project        Project?     @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  task           Task?        @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, createdAt])
+  @@index([projectId, createdAt])
+  @@index([taskId, createdAt])
+  @@index([actorMembershipId, createdAt])
 }
