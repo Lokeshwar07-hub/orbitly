@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+node_modules
+dist
+src/generated/prisma
+.agents
+.claude
+.windsurf
+skills-lock.json
+npm-debug.log*

@@ -15,6 +15,9 @@ describe("application database URL selection", () => {
     vi.stubEnv("TEST_DATABASE_URL", undefined);
     vi.stubEnv("PORT", "4000");
     vi.stubEnv("CORS_ORIGINS", "http://localhost:5173");
+    vi.stubEnv("SESSION_SECRET", "unit-test-session-secret-with-32-bytes-minimum");
+    vi.stubEnv("TRUST_PROXY_HOPS", "0");
+    vi.stubEnv("SESSION_COOKIE_SAME_SITE", undefined);
     vi.stubEnv("DOTENV_CONFIG_PATH", join(tmpdir(), "orbitly-env-selection-no-dotenv-file"));
   });
 
@@ -35,6 +38,7 @@ describe("application database URL selection", () => {
   it("uses DATABASE_URL in production", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("DATABASE_URL", developmentDatabaseUrl);
+    vi.stubEnv("CORS_ORIGINS", "https://app.example.com");
 
     const { env } = await loadEnv();
 
@@ -97,5 +101,48 @@ describe("application database URL selection", () => {
 
   it("rejects a missing NODE_ENV", async () => {
     await expect(loadEnv()).rejects.toThrow("NODE_ENV must be development, test, or production");
+  });
+
+  it("requires HTTPS CORS origins in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("DATABASE_URL", developmentDatabaseUrl);
+    vi.stubEnv("CORS_ORIGINS", "http://app.example.com");
+
+    await expect(loadEnv()).rejects.toThrow("CORS_ORIGINS entries must use HTTPS in production");
+  });
+
+  it("rejects CORS entries that are not exact origins", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("DATABASE_URL", developmentDatabaseUrl);
+    vi.stubEnv("CORS_ORIGINS", "http://localhost:5173/path");
+
+    await expect(loadEnv()).rejects.toThrow("exact HTTP(S) origins");
+  });
+
+  it("validates and exposes the trusted proxy hop count", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("DATABASE_URL", developmentDatabaseUrl);
+    vi.stubEnv("CORS_ORIGINS", "https://app.example.com");
+    vi.stubEnv("TRUST_PROXY_HOPS", "1");
+
+    const { env } = await loadEnv();
+
+    expect(env.TRUST_PROXY_HOPS).toBe(1);
+  });
+
+  it("rejects invalid trusted proxy hop counts", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("DATABASE_URL", developmentDatabaseUrl);
+    vi.stubEnv("TRUST_PROXY_HOPS", "true");
+
+    await expect(loadEnv()).rejects.toThrow("TRUST_PROXY_HOPS must be an integer");
+  });
+
+  it("allows SameSite=None only for secure production cookies", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("DATABASE_URL", developmentDatabaseUrl);
+    vi.stubEnv("SESSION_COOKIE_SAME_SITE", "none");
+
+    await expect(loadEnv()).rejects.toThrow("SESSION_COOKIE_SAME_SITE=none is allowed only in production");
   });
 });

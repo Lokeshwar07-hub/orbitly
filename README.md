@@ -1,63 +1,23 @@
 # Orbitly
 
-A premium SaaS platform for technology companies, currently in frontend development.
+Orbitly is a multi-tenant project and task management application with a React/Vite frontend and an Express/Prisma API.
 
-## Overview
+## Applications
 
-Orbitly is being developed from a Figma design into a modern, responsive web application. The project will use a TypeScript-based frontend and a separate backend API.
+- `frontend/`: React, TypeScript, Vite, React Router, Tailwind CSS.
+- `backend/`: Node.js, Express 5, TypeScript, Prisma 7, PostgreSQL.
 
-## Technology Stack
+Each application has its own `package.json` and lockfile. Install and run commands from the corresponding directory. Local configuration templates are `frontend/.env.example` and `backend/.env.example`; copy them to ignored `.env` files and replace placeholders with local values.
 
-### Frontend
-- React
-- TypeScript
-- React Router
-- TanStack Query
-- Tailwind CSS
+## Local development
 
-### Planned Backend
-- Node.js
-- Express
-- TypeScript
-- Prisma ORM
-- PostgreSQL
+1. Create/configure a PostgreSQL development database and set `DATABASE_URL` in `backend/.env`.
+2. Generate a random `SESSION_SECRET` (at least 32 bytes) and set it in `backend/.env`.
+3. From `backend/`, install dependencies, apply only reviewed development migrations with `npm run db:migrate:dev`, then run `npm run dev`.
+4. From `frontend/`, run `npm ci` and `npm run dev`.
 
-### Planned Enhancements
-- Socket.IO for live updates and notifications
-- Redis for caching and background jobs, if needed
+The frontend uses `/api/v1` and Vite proxies `/api` to the local API. See `DEPLOYMENT.md` for production configuration, migration sequencing, container build, static hosting, security requirements, and remaining deployment tasks.
 
-## Getting Started
+## Verification
 
-### Prerequisites
-- Node.js LTS
-- npm
-- Git
-
-### Installation
-
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd orbitly
-npm install
-npm run dev
-```
-
-Replace `YOUR_GITHUB_REPOSITORY_URL` with the actual GitHub clone URL.
-
-## Project Status
-
-- [x] Initial React + TypeScript setup
-- [ ] Orbitly design system implementation
-- [ ] Dashboard UI implementation
-- [ ] Responsive layouts
-- [ ] Backend API
-- [ ] Database integration
-- [ ] Authentication
-
-## Development
-
-Contributions are developed on feature branches and merged into `main` after review.
-
-## License
-
-License to be determined.
+Run backend and frontend commands separately from their directories. Backend tests use the guarded test database configuration; never point `TEST_DATABASE_URL` at development or production data.

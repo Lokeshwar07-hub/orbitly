@@ -21,6 +21,7 @@ enum OrganizationRole {
 model User {
   id           String       @id @default(uuid()) @db.Uuid
   name         String
+  /// Case-insensitive uniqueness is additionally enforced by the migration's lower(email) index.
   email        String       @unique
   passwordHash String
   memberships  Membership[]
@@ -244,4 +245,14 @@ model Activity {
   @@index([projectId, createdAt])
   @@index([taskId, createdAt])
   @@index([actorMembershipId, createdAt])
+}
+
+model Session {
+  sid       String   @id
+  data      Json
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([expiresAt])
 }
