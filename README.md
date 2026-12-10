@@ -15,13 +15,21 @@ Built to simplify team coordination, manage project progress, and provide role-s
 
 A centralized overview of workspace activity, tasks, project progress, deadlines, and team workload.
 
-![Orbitly Dashboard](./docs/screenshots/dashboard.png)
+![Orbitly Dashboard]<img width="2828" height="1462" alt="image" src="https://github.com/user-attachments/assets/634fb376-0c73-4f0c-9091-100760759b21" />
+
 
 ### Reports & Analytics
 
 Track project progress, task completion, overdue work, task status distribution, and team workload.
 
-![Orbitly Reports](./docs/screenshots/reports.png)
+![Orbitly Reports]<img width="2822" height="1452" alt="image" src="https://github.com/user-attachments/assets/8c191396-6b11-425e-8a34-13e63b845ec9" />
+
+Projects
+
+Manage projects within an organization, track their status, and organize work around deadlines and objectives.
+
+![Orbitly Projects]<img width="2432" height="726" alt="image" src="https://github.com/user-attachments/assets/6625ad30-c803-4ea2-bf45-d0c33c4d643c" />
+
 
 ---
 
