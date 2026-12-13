@@ -1,5 +1,45 @@
 @import "tailwindcss";
 
+/* Landing page design tokens from the original Lovable source. Values live on
+   .landing-page so the authenticated application keeps its existing palette. */
+@theme inline {
+  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-navy: var(--navy);
+  --color-navy-foreground: var(--navy-foreground);
+  --color-navy-muted: var(--navy-muted);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-panel: var(--panel);
+  --color-lavender: var(--lavender);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+}
+
 :root {
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #172033;
@@ -74,6 +114,75 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .auth-page-stack { display: flex; width: min(480px, 100%); flex-direction: column; gap: 12px; }
 .auth-page-stack > .form-card { width: 100%; }
 .registered-notice { margin: 0; border: 1px solid #abefc6; border-radius: 8px; background: #ecfdf3; padding: 10px 16px; color: #027a48; font-size: 13px; line-height: 20px; }
+
+/* Original Lovable marketing theme, deliberately isolated from workspace UI. */
+.landing-page {
+  --radius: 0.875rem;
+  --background: oklch(0.978 0.012 85);
+  --foreground: oklch(0.245 0.04 262);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.245 0.04 262);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.245 0.04 262);
+  --primary: oklch(0.546 0.2 268);
+  --primary-foreground: oklch(0.99 0.005 85);
+  --secondary: oklch(0.955 0.025 285);
+  --secondary-foreground: oklch(0.245 0.04 262);
+  --muted: oklch(0.955 0.012 85);
+  --muted-foreground: oklch(0.48 0.035 262);
+  --accent: oklch(0.95 0.03 272);
+  --accent-foreground: oklch(0.42 0.17 268);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.905 0.014 275);
+  --input: oklch(0.905 0.014 275);
+  --ring: oklch(0.546 0.2 268);
+  --navy: oklch(0.245 0.04 262);
+  --navy-foreground: oklch(0.975 0.008 262);
+  --navy-muted: oklch(0.74 0.03 262);
+  --success: oklch(0.55 0.13 155);
+  --warning: oklch(0.68 0.14 70);
+  --panel: oklch(0.982 0.005 265);
+  --lavender: oklch(0.93 0.045 290);
+  --gradient-hero:
+    radial-gradient(60% 50% at 15% 0%, color-mix(in oklab, var(--lavender) 85%, transparent), transparent 70%),
+    radial-gradient(50% 45% at 90% 10%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 70%);
+  --gradient-stage: linear-gradient(140deg, color-mix(in oklab, var(--lavender) 70%, var(--card)), color-mix(in oklab, var(--primary) 12%, var(--card)));
+  --gradient-cta:
+    radial-gradient(70% 90% at 85% 10%, color-mix(in oklab, var(--primary) 85%, transparent), transparent 70%),
+    linear-gradient(135deg, var(--navy), color-mix(in oklab, var(--navy) 60%, var(--primary)));
+  --shadow-soft: 0 1px 2px color-mix(in oklab, var(--navy) 5%, transparent), 0 8px 24px -12px color-mix(in oklab, var(--navy) 14%, transparent);
+  --shadow-float: 0 2px 4px color-mix(in oklab, var(--navy) 5%, transparent), 0 40px 80px -30px color-mix(in oklab, var(--primary) 38%, transparent), 0 24px 48px -24px color-mix(in oklab, var(--navy) 30%, transparent);
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+}
+
+.landing-page a:hover { text-decoration: none; }
+.landing-page section[id] { scroll-margin-top: 5.5rem; }
+
+@utility bg-hero { background-image: var(--gradient-hero); }
+@utility bg-stage { background-image: var(--gradient-stage); }
+@utility bg-cta { background-image: var(--gradient-cta); }
+@utility shadow-soft { box-shadow: var(--shadow-soft); }
+@utility shadow-float { box-shadow: var(--shadow-float); }
+
+.landing-page .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.landing-page .reveal[data-visible="true"] { opacity: 1; transform: none; }
+@keyframes orbit-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.landing-page .float-slow { animation: orbit-float 9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .landing-page section[id] { scroll-behavior: auto; }
+  .landing-page .reveal { opacity: 1; transform: none; transition: none; }
+  .landing-page .float-slow { animation: none; }
+}
 
 .app-shell--welcome .site-header { z-index: 1; }
 .account-menu-wrap { position: relative; display: flex; align-items: center; }

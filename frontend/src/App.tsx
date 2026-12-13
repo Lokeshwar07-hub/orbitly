@@ -14,6 +14,7 @@ import { MyTasksPage } from "./pages/my-tasks";
 import { DepartmentsPage } from "./pages/departments";
 import { ReportsPage } from "./pages/reports";
 import { SettingsPage } from "./pages/settings";
+import { LandingPage } from "./pages/landing";
 import { useAuth } from "./state/auth-context";
 import type { ReactNode } from "react";
 
@@ -51,7 +52,7 @@ function LoginRoute() {
 
 export function App() {
   return <Routes>
-    <Route path="/" element={<RootRedirect />} />
+    <Route path="/" element={<LandingPage />} />
     <Route path="/login" element={<GuestRoute><LoginRoute /></GuestRoute>} />
     <Route path="/register" element={<GuestRoute><AuthLayout><RegisterPage /></AuthLayout></GuestRoute>} />
     <Route path="/forgot-password" element={<GuestRoute><AuthLayout><ForgotPasswordPage /></AuthLayout></GuestRoute>} />

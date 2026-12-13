@@ -1,0 +1,11 @@
+import type { ReactElement, SVGProps } from "react";
+
+export type LandingIcon = (props: SVGProps<SVGSVGElement>) => ReactElement;
+const make = (paths: string): LandingIcon => (props) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}><path d={paths} /></svg>;
+export const ArrowRight=make("M5 12h14m-6-6 6 6-6 6"), ArrowLeft=make("M19 12H5m6 6-6-6 6-6"), Check=make("m5 12 4 4L19 6"),
+Building2=make("M4 21h16M6 21V4h12v17M9 8h1m4 0h1M9 12h1m4 0h1M9 16h1m4 0h1"), LayoutDashboard=make("M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"),
+ListChecks=make("m3 6 2 2 4-4M3 13l2 2 4-4M3 20l2 2 4-4M12 7h9m-9 7h9m-9 7h9"), TrendingUp=make("m3 17 6-6 4 4 8-9m-6 0h6v6"), Activity=make("M3 12h4l3-8 4 16 3-8h4"),
+BarChart3=make("M4 20V10m5 10V4m5 16v-7m5 7V7"), FolderKanban=make("M3 6h7l2 2h9v12H3zM3 6V4h7l2 2M8 11v5m4-5v5m4-5v5"), Users=make("M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m6-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8m6-7a4 4 0 0 1 0 8m2 3h2a3 3 0 0 1 3 3v1"),
+Network=make("M12 3v5m-6 5v-3h12v3m-12 0h12M6 13v4m12-4v4M4 21h4v-4H4zm12 0h4v-4h-4zM10 8h4V4h-4z"), Github=make("M9 19c-4 1-4-2-6-2m12 4v-3a3 3 0 0 0-1-2c3 0 6-2 6-6a5 5 0 0 0-1-3 5 5 0 0 0 0-3s-1 0-3 1a12 12 0 0 0-8 0C6 4 5 4 5 4a5 5 0 0 0 0 3 5 5 0 0 0-1 3c0 4 3 6 6 6a3 3 0 0 0-1 2v3"),
+Globe=make("M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18"), Linkedin=make("M4 9v11m0-16v.1M9 20v-7a4 4 0 0 1 8 0v7m-8-11v11"), Mail=make("M3 5h18v14H3zM3 6l9 7 9-7"), Menu=make("M4 6h16M4 12h16M4 18h16"), X=make("m6 6 12 12M18 6 6 18"),
+Ban=make("M5 5l14 14M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18"), Bell=make("M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4"), CalendarDays=make("M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-11 4h.01m4 0h.01m-4 4h.01m4 0h.01"), ChevronRight=make("m9 18 6-6-6-6"), ChevronsUpDown=make("m7 10 5-5 5 5m-10 4 5 5 5-5"), Clock=make("M12 8v4l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0"), Plus=make("M12 5v14m-7-7h14"), Search=make("m20 20-5-5m2-6a7 7 0 1 1-14 0 7 7 0 0 1 14 0"), Settings=make("M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8m0-6v3m0 14v3M4 4l2 2m12 12 2 2M2 12h3m14 0h3M4 20l2-2m12-12 2-2");
