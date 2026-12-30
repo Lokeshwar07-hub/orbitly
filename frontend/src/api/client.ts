@@ -141,7 +141,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       credentials: "include",
     });
   } catch {
-    throw new ApiError("Unable to reach Orbitly. Check your connection and try again.", 0);
+    throw new ApiError("Unable to reach Orbitly. Check your connection and try again.", 0, "NETWORK_ERROR");
   }
 
   const payload = (await response.json().catch(() => null)) as ApiEnvelope<T> | ApiErrorEnvelope | null;
@@ -151,7 +151,13 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     }
     const error = payload && "error" in payload ? payload.error : undefined;
     const retryAfter = Number(response.headers.get("Retry-After"));
-    throw new ApiError(error?.message || "Something went wrong. Please try again.", response.status, error?.code, Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : undefined);
+    const rateLimited = response.status === 429;
+    throw new ApiError(
+      error?.message || (rateLimited ? "Too many requests. Please wait and try again." : "Something went wrong. Please try again."),
+      response.status,
+      error?.code ?? (rateLimited ? "RATE_LIMITED" : undefined),
+      Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : undefined,
+    );
   }
   return payload as T;
 }

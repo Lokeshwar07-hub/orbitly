@@ -81,6 +81,7 @@ beforeEach(async () => {
   vi.stubEnv("DATABASE_URL", undefined);
   vi.stubEnv("TEST_DATABASE_URL", safeTestUrl);
   vi.stubEnv("SESSION_SECRET", "unit-test-session-secret-with-32-bytes-minimum");
+  vi.stubEnv("TRUST_PROXY_HOPS", "1");
   vi.stubEnv("CORS_ORIGINS", allowedOrigin);
   vi.stubEnv("DOTENV_CONFIG_PATH", "C:/orbitly-test-only/no-env-file");
   mockState.sessions.clear();
@@ -198,6 +199,52 @@ describe("session CSRF protection", () => {
 });
 
 describe("authentication rate limiting", () => {
+  it("uses the configured trusted proxy hop so clients do not share one forwarded IP bucket", async () => {
+    const app = await loadApp();
+    expect(app.get("trust proxy")).toBe(1);
+
+    const first = await csrfCredentials(app);
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await first.agent.post("/api/v1/auth/login")
+        .set("Origin", allowedOrigin)
+        .set("X-Forwarded-For", "203.0.113.10")
+        .set("X-CSRF-Token", first.token)
+        .send({ email: "ada@example.com", password: "wrong passphrase" });
+      expect(response.status).toBe(401);
+    }
+
+    const limited = await first.agent.post("/api/v1/auth/login")
+      .set("Origin", allowedOrigin)
+      .set("X-Forwarded-For", "203.0.113.10")
+      .set("X-CSRF-Token", first.token)
+      .send({ email: "ada@example.com", password: "wrong passphrase" });
+    expect(limited.status).toBe(429);
+    expect(limited.headers["access-control-allow-origin"]).toBe(allowedOrigin);
+
+    const second = await csrfCredentials(app);
+    const independentClient = await second.agent.post("/api/v1/auth/login")
+      .set("Origin", allowedOrigin)
+      .set("X-Forwarded-For", "203.0.113.11")
+      .set("X-CSRF-Token", second.token)
+      .send({ email: "ada@example.com", password: "wrong passphrase" });
+    expect(independentClient.status).toBe(401);
+  });
+
+  it("keeps health and root paths outside authentication rate limits", async () => {
+    const app = await loadApp();
+    const credentials = await csrfCredentials(app);
+    for (let attempt = 0; attempt < 11; attempt += 1) {
+      await credentials.agent.post("/api/v1/auth/login")
+        .set("Origin", allowedOrigin)
+        .set("X-Forwarded-For", "203.0.113.12")
+        .set("X-CSRF-Token", credentials.token)
+        .send({ email: "ada@example.com", password: "wrong passphrase" });
+    }
+
+    expect((await request(app).get("/api/health/live")).status).toBe(200);
+    expect((await request(app).get("/")).status).toBe(404);
+  });
+
   it("enforces the configured IP limits and uses process-local storage", async () => {
     const app = await loadApp();
     const { agent, token } = await csrfCredentials(app);
